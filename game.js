@@ -1013,59 +1013,239 @@ class RockClimbingGame {
         
         const skin = this.skins[this.player.skin];
         const skinColor = skin.color;
+        const skinTone = [0.95, 0.85, 0.75];
         
-        const bodyModel = this.createMatrix();
-        this.matrixTranslate(bodyModel, this.player.x, this.player.y + 0.5, 0.3);
+        const baseX = this.player.x;
+        const baseY = this.player.y;
+        const baseZ = 0.3;
+        
+        let bodySwing = 0;
+        let climbT = 0;
+        let isLeftArmActive = false;
+        let isRightArmActive = false;
         
         if (this.player.isClimbing) {
-            const t = this.player.climbProgress;
-            const swing = Math.sin(t * Math.PI) * 0.3;
-            this.matrixRotateX(bodyModel, swing);
+            climbT = this.player.climbProgress;
+            bodySwing = Math.sin(climbT * Math.PI) * 0.2;
+            
+            if (this.player.climbDirection === 'left') {
+                isLeftArmActive = true;
+            } else {
+                isRightArmActive = true;
+            }
         }
         
-        this.matrixScale(bodyModel, 0.25, 0.4, 0.2);
-        
-        gl.uniformMatrix4fv(this.uniforms.model, false, bodyModel);
-        gl.uniform3fv(this.uniforms.color, skinColor);
-        gl.uniform1f(this.uniforms.shininess, 20);
-        
-        this.drawGeometry(this.geometries.cube);
+        this.renderHumanBody(gl, baseX, baseY, baseZ, skinColor, skinTone, bodySwing, climbT, isLeftArmActive, isRightArmActive);
+    }
+    
+    renderHumanBody(gl, baseX, baseY, baseZ, bodyColor, skinTone, bodySwing, climbT, isLeftArmActive, isRightArmActive) {
+        const headY = baseY + 1.1;
+        const neckY = baseY + 0.85;
+        const chestY = baseY + 0.55;
+        const waistY = baseY + 0.2;
+        const hipY = baseY;
         
         const headModel = this.createMatrix();
-        this.matrixTranslate(headModel, this.player.x, this.player.y + 1.0, 0.3);
-        
-        if (this.player.isClimbing) {
-            const t = this.player.climbProgress;
-            const swing = Math.sin(t * Math.PI) * 0.2;
-            this.matrixRotateX(headModel, swing);
-        }
-        
-        this.matrixScale(headModel, 0.2, 0.2, 0.2);
+        this.matrixTranslate(headModel, baseX, headY, baseZ);
+        this.matrixRotateX(headModel, bodySwing * 0.5);
+        this.matrixScale(headModel, 0.18, 0.2, 0.18);
         
         gl.uniformMatrix4fv(this.uniforms.model, false, headModel);
-        gl.uniform3f(this.uniforms.color, 0.95, 0.85, 0.75);
-        
+        gl.uniform3fv(this.uniforms.color, skinTone);
+        gl.uniform1f(this.uniforms.shininess, 10);
         this.drawGeometry(this.geometries.sphere);
         
-        const armColor = [0.85, 0.75, 0.65];
+        this.renderFace(gl, baseX, headY, baseZ, bodySwing);
+        
+        const neckModel = this.createMatrix();
+        this.matrixTranslate(neckModel, baseX, neckY, baseZ);
+        this.matrixScale(neckModel, 0.08, 0.12, 0.08);
+        
+        gl.uniformMatrix4fv(this.uniforms.model, false, neckModel);
+        gl.uniform3fv(this.uniforms.color, skinTone);
+        this.drawGeometry(this.geometries.cylinder);
+        
+        const chestModel = this.createMatrix();
+        this.matrixTranslate(chestModel, baseX, chestY, baseZ);
+        this.matrixRotateX(chestModel, bodySwing);
+        this.matrixScale(chestModel, 0.28, 0.25, 0.18);
+        
+        gl.uniformMatrix4fv(this.uniforms.model, false, chestModel);
+        gl.uniform3fv(this.uniforms.color, bodyColor);
+        this.drawGeometry(this.geometries.cube);
+        
+        const waistModel = this.createMatrix();
+        this.matrixTranslate(waistModel, baseX, waistY, baseZ);
+        this.matrixRotateX(waistModel, bodySwing * 0.7);
+        this.matrixScale(waistModel, 0.22, 0.15, 0.15);
+        
+        gl.uniformMatrix4fv(this.uniforms.model, false, waistModel);
+        gl.uniform3fv(this.uniforms.color, [bodyColor[0] * 0.8, bodyColor[1] * 0.8, bodyColor[2] * 0.8]);
+        this.drawGeometry(this.geometries.cube);
+        
+        this.renderArms(gl, baseX, chestY, baseZ, skinTone, bodySwing, climbT, isLeftArmActive, isRightArmActive);
+        
+        this.renderLegs(gl, baseX, hipY, baseZ, bodyColor, skinTone, bodySwing, climbT);
+    }
+    
+    renderFace(gl, x, y, z, swing) {
+        const eyeOffsetX = 0.06;
+        const eyeOffsetY = 0.02;
+        const eyeOffsetZ = 0.16;
+        
+        const leftEyeModel = this.createMatrix();
+        this.matrixTranslate(leftEyeModel, x - eyeOffsetX, y + eyeOffsetY, z + eyeOffsetZ);
+        this.matrixRotateX(leftEyeModel, swing * 0.5);
+        this.matrixScale(leftEyeModel, 0.04, 0.04, 0.02);
+        
+        gl.uniformMatrix4fv(this.uniforms.model, false, leftEyeModel);
+        gl.uniform3f(this.uniforms.color, 0.2, 0.2, 0.3);
+        this.drawGeometry(this.geometries.sphere);
+        
+        const rightEyeModel = this.createMatrix();
+        this.matrixTranslate(rightEyeModel, x + eyeOffsetX, y + eyeOffsetY, z + eyeOffsetZ);
+        this.matrixRotateX(rightEyeModel, swing * 0.5);
+        this.matrixScale(rightEyeModel, 0.04, 0.04, 0.02);
+        
+        gl.uniformMatrix4fv(this.uniforms.model, false, rightEyeModel);
+        gl.uniform3f(this.uniforms.color, 0.2, 0.2, 0.3);
+        this.drawGeometry(this.geometries.sphere);
+        
+        const mouthModel = this.createMatrix();
+        this.matrixTranslate(mouthModel, x, y - 0.05, z + 0.15);
+        this.matrixRotateX(mouthModel, swing * 0.5);
+        this.matrixScale(mouthModel, 0.05, 0.02, 0.01);
+        
+        gl.uniformMatrix4fv(this.uniforms.model, false, mouthModel);
+        gl.uniform3f(this.uniforms.color, 0.8, 0.3, 0.3);
+        this.drawGeometry(this.geometries.cube);
+    }
+    
+    renderArms(gl, baseX, chestY, baseZ, skinTone, bodySwing, climbT, isLeftArmActive, isRightArmActive) {
+        const shoulderOffsetX = 0.25;
+        const shoulderOffsetY = 0.05;
+        
+        this.renderArm(gl, 
+            baseX - shoulderOffsetX, chestY + shoulderOffsetY, baseZ,
+            true, isLeftArmActive, skinTone, bodySwing, climbT);
+        
+        this.renderArm(gl,
+            baseX + shoulderOffsetX, chestY + shoulderOffsetY, baseZ,
+            false, isRightArmActive, skinTone, bodySwing, climbT);
+    }
+    
+    renderArm(gl, shoulderX, shoulderY, shoulderZ, isLeft, isActive, skinTone, bodySwing, climbT) {
+        const side = isLeft ? -1 : 1;
+        
+        let upperArmAngle = 0.3;
+        let forearmAngle = 0.5;
+        let handX = shoulderX + side * 0.3;
+        let handY = shoulderY - 0.3;
+        
+        if (isActive) {
+            const reachAngle = Math.sin(climbT * Math.PI) * 1.0;
+            upperArmAngle = 0.5 + reachAngle;
+            forearmAngle = 0.3 + Math.sin(climbT * Math.PI) * 0.5;
+            
+            if (this.player.isClimbing && this.player.nextHold) {
+                const startHold = this.player.currentHold;
+                const endHold = this.player.nextHold;
+                handX = this.lerp(startHold.x, endHold.x, climbT);
+                handY = this.lerp(startHold.y + 0.3, endHold.y + 0.3, climbT);
+            }
+        }
+        
+        const upperArmModel = this.createMatrix();
+        this.matrixTranslate(upperArmModel, shoulderX, shoulderY, shoulderZ);
+        this.matrixRotateZ(upperArmModel, upperArmAngle * side);
+        this.matrixRotateX(upperArmModel, bodySwing * 0.8);
+        this.matrixTranslate(upperArmModel, side * 0.08, -0.12, 0);
+        this.matrixScale(upperArmModel, 0.08, 0.2, 0.08);
+        
+        gl.uniformMatrix4fv(this.uniforms.model, false, upperArmModel);
+        gl.uniform3fv(this.uniforms.color, skinTone);
+        gl.uniform1f(this.uniforms.shininess, 10);
+        this.drawGeometry(this.geometries.cylinder);
+        
+        const elbowX = shoulderX + Math.sin(upperArmAngle) * 0.25 * side;
+        const elbowY = shoulderY - Math.cos(upperArmAngle) * 0.25;
+        
+        const forearmModel = this.createMatrix();
+        this.matrixTranslate(forearmModel, elbowX, elbowY, shoulderZ);
+        this.matrixRotateZ(forearmModel, forearmAngle * side);
+        this.matrixRotateX(forearmModel, bodySwing * 0.6);
+        this.matrixTranslate(forearmModel, side * 0.06, -0.1, 0);
+        this.matrixScale(forearmModel, 0.07, 0.18, 0.07);
+        
+        gl.uniformMatrix4fv(this.uniforms.model, false, forearmModel);
+        gl.uniform3fv(this.uniforms.color, skinTone);
+        this.drawGeometry(this.geometries.cylinder);
+        
+        const handModel = this.createMatrix();
+        this.matrixTranslate(handModel, handX, handY, shoulderZ + 0.05);
+        this.matrixScale(handModel, 0.08, 0.06, 0.08);
+        
+        gl.uniformMatrix4fv(this.uniforms.model, false, handModel);
+        gl.uniform3fv(this.uniforms.color, skinTone);
+        this.drawGeometry(this.geometries.sphere);
+    }
+    
+    renderLegs(gl, baseX, hipY, baseZ, bodyColor, skinTone, bodySwing, climbT) {
+        const hipOffsetX = 0.12;
+        
+        let leftLegSwing = 0;
+        let rightLegSwing = 0;
         
         if (this.player.isClimbing) {
-            const t = this.player.climbProgress;
-            const startHold = this.player.currentHold;
-            const endHold = this.player.nextHold;
-            
-            const handX = this.lerp(startHold.x, endHold.x, t);
-            const handY = this.lerp(startHold.y + 0.5, endHold.y + 0.5, t);
-            
-            const handModel = this.createMatrix();
-            this.matrixTranslate(handModel, handX, handY, 0.2);
-            this.matrixScale(handModel, 0.1, 0.1, 0.1);
-            
-            gl.uniformMatrix4fv(this.uniforms.model, false, handModel);
-            gl.uniform3fv(this.uniforms.color, armColor);
-            
-            this.drawGeometry(this.geometries.sphere);
+            leftLegSwing = Math.sin(climbT * Math.PI) * 0.2;
+            rightLegSwing = -Math.sin(climbT * Math.PI) * 0.2;
         }
+        
+        this.renderLeg(gl,
+            baseX - hipOffsetX, hipY, baseZ,
+            true, leftLegSwing, bodyColor, skinTone, bodySwing);
+        
+        this.renderLeg(gl,
+            baseX + hipOffsetX, hipY, baseZ,
+            false, rightLegSwing, bodyColor, skinTone, bodySwing);
+    }
+    
+    renderLeg(gl, hipX, hipY, hipZ, isLeft, swing, bodyColor, skinTone, bodySwing) {
+        const side = isLeft ? -1 : 1;
+        
+        const thighColor = [bodyColor[0] * 0.85, bodyColor[1] * 0.85, bodyColor[2] * 0.85];
+        
+        const thighModel = this.createMatrix();
+        this.matrixTranslate(thighModel, hipX, hipY, hipZ);
+        this.matrixRotateX(thighModel, -0.2 + swing + bodySwing * 0.3);
+        this.matrixTranslate(thighModel, 0, -0.2, 0);
+        this.matrixScale(thighModel, 0.1, 0.35, 0.1);
+        
+        gl.uniformMatrix4fv(this.uniforms.model, false, thighModel);
+        gl.uniform3fv(this.uniforms.color, thighColor);
+        gl.uniform1f(this.uniforms.shininess, 10);
+        this.drawGeometry(this.geometries.cylinder);
+        
+        const kneeX = hipX;
+        const kneeY = hipY - 0.35;
+        
+        const calfModel = this.createMatrix();
+        this.matrixTranslate(calfModel, kneeX, kneeY, hipZ);
+        this.matrixRotateX(calfModel, 0.1 - swing * 0.5 + bodySwing * 0.2);
+        this.matrixTranslate(calfModel, 0, -0.18, 0);
+        this.matrixScale(calfModel, 0.09, 0.3, 0.09);
+        
+        gl.uniformMatrix4fv(this.uniforms.model, false, calfModel);
+        gl.uniform3fv(this.uniforms.color, thighColor);
+        this.drawGeometry(this.geometries.cylinder);
+        
+        const footModel = this.createMatrix();
+        this.matrixTranslate(footModel, kneeX, kneeY - 0.35, hipZ + 0.1);
+        this.matrixScale(footModel, 0.12, 0.06, 0.2);
+        
+        gl.uniformMatrix4fv(this.uniforms.model, false, footModel);
+        gl.uniform3f(this.uniforms.color, 0.3, 0.3, 0.35);
+        this.drawGeometry(this.geometries.cube);
     }
     
     renderParticles() {
