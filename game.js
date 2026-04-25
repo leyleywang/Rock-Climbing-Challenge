@@ -1055,6 +1055,8 @@ class RockClimbingGame {
         gl.uniform1f(this.uniforms.shininess, 10);
         this.drawGeometry(this.geometries.sphere);
         
+        this.renderClimbingHelmet(gl, baseX, headY, baseZ, bodySwing);
+        
         this.renderFace(gl, baseX, headY, baseZ, bodySwing);
         
         const neckModel = this.createMatrix();
@@ -1074,6 +1076,8 @@ class RockClimbingGame {
         gl.uniform3fv(this.uniforms.color, bodyColor);
         this.drawGeometry(this.geometries.cube);
         
+        this.renderClimbingHarness(gl, baseX, chestY, waistY, baseZ, bodySwing);
+        
         const waistModel = this.createMatrix();
         this.matrixTranslate(waistModel, baseX, waistY, baseZ);
         this.matrixRotateX(waistModel, bodySwing * 0.7);
@@ -1083,9 +1087,131 @@ class RockClimbingGame {
         gl.uniform3fv(this.uniforms.color, [bodyColor[0] * 0.8, bodyColor[1] * 0.8, bodyColor[2] * 0.8]);
         this.drawGeometry(this.geometries.cube);
         
+        this.renderChalkBag(gl, baseX, waistY, baseZ, bodySwing);
+        
         this.renderArms(gl, baseX, chestY, baseZ, skinTone, bodySwing, climbT, isLeftArmActive, isRightArmActive);
         
         this.renderLegs(gl, baseX, hipY, baseZ, bodyColor, skinTone, bodySwing, climbT);
+    }
+    
+    renderClimbingHelmet(gl, x, y, z, swing) {
+        const helmetModel = this.createMatrix();
+        this.matrixTranslate(helmetModel, x, y + 0.12, z);
+        this.matrixRotateX(helmetModel, swing * 0.5);
+        this.matrixScale(helmetModel, 0.22, 0.1, 0.2);
+        
+        gl.uniformMatrix4fv(this.uniforms.model, false, helmetModel);
+        gl.uniform3f(this.uniforms.color, 0.95, 0.95, 0.95);
+        gl.uniform1f(this.uniforms.shininess, 50);
+        this.drawGeometry(this.geometries.sphere);
+        
+        const helmetBrimModel = this.createMatrix();
+        this.matrixTranslate(helmetBrimModel, x, y + 0.05, z + 0.12);
+        this.matrixRotateX(helmetBrimModel, swing * 0.5 - 0.2);
+        this.matrixScale(helmetBrimModel, 0.2, 0.02, 0.15);
+        
+        gl.uniformMatrix4fv(this.uniforms.model, false, helmetBrimModel);
+        gl.uniform3f(this.uniforms.color, 0.9, 0.9, 0.9);
+        this.drawGeometry(this.geometries.cube);
+        
+        const helmetStripeModel = this.createMatrix();
+        this.matrixTranslate(helmetStripeModel, x, y + 0.12, z - 0.02);
+        this.matrixRotateX(helmetStripeModel, swing * 0.5);
+        this.matrixScale(helmetStripeModel, 0.02, 0.08, 0.1);
+        
+        gl.uniformMatrix4fv(this.uniforms.model, false, helmetStripeModel);
+        gl.uniform3f(this.uniforms.color, 0.8, 0.2, 0.2);
+        this.drawGeometry(this.geometries.cube);
+    }
+    
+    renderClimbingHarness(gl, x, chestY, waistY, z, swing) {
+        const waistBeltModel = this.createMatrix();
+        this.matrixTranslate(waistBeltModel, x, waistY + 0.02, z);
+        this.matrixRotateX(waistBeltModel, swing * 0.7);
+        this.matrixScale(waistBeltModel, 0.25, 0.03, 0.18);
+        
+        gl.uniformMatrix4fv(this.uniforms.model, false, waistBeltModel);
+        gl.uniform3f(this.uniforms.color, 0.2, 0.2, 0.25);
+        gl.uniform1f(this.uniforms.shininess, 30);
+        this.drawGeometry(this.geometries.cube);
+        
+        const chestStrapLeftModel = this.createMatrix();
+        this.matrixTranslate(chestStrapLeftModel, x - 0.12, chestY - 0.05, z);
+        this.matrixRotateX(chestStrapLeftModel, swing);
+        this.matrixRotateZ(chestStrapLeftModel, 0.3);
+        this.matrixScale(chestStrapLeftModel, 0.02, 0.15, 0.05);
+        
+        gl.uniformMatrix4fv(this.uniforms.model, false, chestStrapLeftModel);
+        gl.uniform3f(this.uniforms.color, 0.25, 0.25, 0.3);
+        this.drawGeometry(this.geometries.cube);
+        
+        const chestStrapRightModel = this.createMatrix();
+        this.matrixTranslate(chestStrapRightModel, x + 0.12, chestY - 0.05, z);
+        this.matrixRotateX(chestStrapRightModel, swing);
+        this.matrixRotateZ(chestStrapRightModel, -0.3);
+        this.matrixScale(chestStrapRightModel, 0.02, 0.15, 0.05);
+        
+        gl.uniformMatrix4fv(this.uniforms.model, false, chestStrapRightModel);
+        gl.uniform3f(this.uniforms.color, 0.25, 0.25, 0.3);
+        this.drawGeometry(this.geometries.cube);
+        
+        const chestStrapCenterModel = this.createMatrix();
+        this.matrixTranslate(chestStrapCenterModel, x, chestY - 0.12, z);
+        this.matrixRotateX(chestStrapCenterModel, swing);
+        this.matrixScale(chestStrapCenterModel, 0.15, 0.02, 0.04);
+        
+        gl.uniformMatrix4fv(this.uniforms.model, false, chestStrapCenterModel);
+        gl.uniform3f(this.uniforms.color, 0.25, 0.25, 0.3);
+        this.drawGeometry(this.geometries.cube);
+        
+        const gearLoopLeftModel = this.createMatrix();
+        this.matrixTranslate(gearLoopLeftModel, x - 0.15, waistY - 0.02, z + 0.05);
+        this.matrixRotateX(gearLoopLeftModel, swing * 0.7);
+        this.matrixScale(gearLoopLeftModel, 0.04, 0.02, 0.06);
+        
+        gl.uniformMatrix4fv(this.uniforms.model, false, gearLoopLeftModel);
+        gl.uniform3f(this.uniforms.color, 0.5, 0.5, 0.5);
+        this.drawGeometry(this.geometries.cube);
+        
+        const gearLoopRightModel = this.createMatrix();
+        this.matrixTranslate(gearLoopRightModel, x + 0.15, waistY - 0.02, z + 0.05);
+        this.matrixRotateX(gearLoopRightModel, swing * 0.7);
+        this.matrixScale(gearLoopRightModel, 0.04, 0.02, 0.06);
+        
+        gl.uniformMatrix4fv(this.uniforms.model, false, gearLoopRightModel);
+        gl.uniform3f(this.uniforms.color, 0.5, 0.5, 0.5);
+        this.drawGeometry(this.geometries.cube);
+        
+        const carabinerModel = this.createMatrix();
+        this.matrixTranslate(carabinerModel, x, waistY + 0.05, z + 0.08);
+        this.matrixRotateX(carabinerModel, swing * 0.7);
+        this.matrixScale(carabinerModel, 0.03, 0.06, 0.01);
+        
+        gl.uniformMatrix4fv(this.uniforms.model, false, carabinerModel);
+        gl.uniform3f(this.uniforms.color, 0.7, 0.7, 0.75);
+        gl.uniform1f(this.uniforms.shininess, 80);
+        this.drawGeometry(this.geometries.cylinder);
+    }
+    
+    renderChalkBag(gl, x, y, z, swing) {
+        const bagModel = this.createMatrix();
+        this.matrixTranslate(bagModel, x - 0.18, y - 0.08, z - 0.02);
+        this.matrixRotateX(bagModel, swing * 0.7);
+        this.matrixScale(bagModel, 0.06, 0.08, 0.06);
+        
+        gl.uniformMatrix4fv(this.uniforms.model, false, bagModel);
+        gl.uniform3f(this.uniforms.color, 0.3, 0.3, 0.35);
+        gl.uniform1f(this.uniforms.shininess, 10);
+        this.drawGeometry(this.geometries.cylinder);
+        
+        const bagTopModel = this.createMatrix();
+        this.matrixTranslate(bagTopModel, x - 0.18, y - 0.02, z - 0.02);
+        this.matrixRotateX(bagTopModel, swing * 0.7);
+        this.matrixScale(bagTopModel, 0.05, 0.01, 0.05);
+        
+        gl.uniformMatrix4fv(this.uniforms.model, false, bagTopModel);
+        gl.uniform3f(this.uniforms.color, 0.95, 0.95, 0.95);
+        this.drawGeometry(this.geometries.cylinder);
     }
     
     renderFace(gl, x, y, z, swing) {
