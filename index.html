@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>攀岩挑战</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- 游戏画布 -->
+        <canvas id="game-canvas"></canvas>
+        
+        <!-- UI层 -->
+        <div id="ui-layer">
+            <!-- 游戏HUD -->
+            <div id="hud" class="hidden">
+                <div class="hud-left">
+                    <div class="hud-item">
+                        <span class="hud-label">关卡</span>
+                        <span id="level-display" class="hud-value">1</span>
+                    </div>
+                    <div class="hud-item">
+                        <span class="hud-label">高度</span>
+                        <span id="height-display" class="hud-value">0m</span>
+                    </div>
+                </div>
+                <div class="hud-right">
+                    <div class="hud-item">
+                        <span class="hud-label">剩余时间</span>
+                        <span id="time-display" class="hud-value">10s</span>
+                    </div>
+                    <div class="hud-item">
+                        <span class="hud-label">用时</span>
+                        <span id="timer-display" class="hud-value">00:00</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 开始菜单 -->
+            <div id="start-menu" class="menu-screen">
+                <div class="menu-content">
+                    <h1 class="game-title">攀岩挑战</h1>
+                    <p class="game-subtitle">征服每一座山峰</p>
+                    <div class="menu-buttons">
+                        <button id="start-btn" class="menu-btn primary-btn">开始游戏</button>
+                        <button id="level-select-btn" class="menu-btn secondary-btn">选择关卡</button>
+                        <button id="skins-btn" class="menu-btn secondary-btn">皮肤商店</button>
+                        <button id="stats-btn" class="menu-btn secondary-btn">游戏记录</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 关卡选择 -->
+            <div id="level-select" class="menu-screen hidden">
+                <div class="menu-content">
+                    <h2 class="menu-title">选择关卡</h2>
+                    <div id="level-grid" class="level-grid"></div>
+                    <button id="back-from-levels" class="menu-btn secondary-btn">返回</button>
+                </div>
+            </div>
+            
+            <!-- 皮肤商店 -->
+            <div id="skins-menu" class="menu-screen hidden">
+                <div class="menu-content">
+                    <h2 class="menu-title">皮肤商店</h2>
+                    <div id="skins-grid" class="skins-grid"></div>
+                    <button id="back-from-skins" class="menu-btn secondary-btn">返回</button>
+                </div>
+            </div>
+            
+            <!-- 游戏记录 -->
+            <div id="stats-menu" class="menu-screen hidden">
+                <div class="menu-content">
+                    <h2 class="menu-title">游戏记录</h2>
+                    <div id="stats-content" class="stats-content"></div>
+                    <button id="back-from-stats" class="menu-btn secondary-btn">返回</button>
+                </div>
+            </div>
+            
+            <!-- 游戏暂停 -->
+            <div id="pause-menu" class="menu-screen hidden">
+                <div class="menu-content">
+                    <h2 class="menu-title">游戏暂停</h2>
+                    <div class="menu-buttons">
+                        <button id="resume-btn" class="menu-btn primary-btn">继续游戏</button>
+                        <button id="restart-btn" class="menu-btn secondary-btn">重新开始</button>
+                        <button id="quit-btn" class="menu-btn secondary-btn">退出游戏</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 游戏失败 -->
+            <div id="game-over" class="menu-screen hidden">
+                <div class="menu-content">
+                    <h2 class="menu-title game-over-title">挑战失败</h2>
+                    <div class="result-stats">
+                        <div class="result-item">
+                            <span class="result-label">达到高度</span>
+                            <span id="final-height" class="result-value">0m</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">用时</span>
+                            <span id="final-time" class="result-value">00:00</span>
+                        </div>
+                    </div>
+                    <div class="menu-buttons">
+                        <button id="retry-btn" class="menu-btn primary-btn">再试一次</button>
+                        <button id="game-over-menu-btn" class="menu-btn secondary-btn">返回菜单</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 游戏胜利 -->
+            <div id="level-complete" class="menu-screen hidden">
+                <div class="menu-content">
+                    <h2 class="menu-title level-complete-title">关卡通过！</h2>
+                    <div class="result-stats">
+                        <div class="result-item">
+                            <span class="result-label">完成高度</span>
+                            <span id="complete-height" class="result-value">100m</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">用时</span>
+                            <span id="complete-time" class="result-value">00:00</span>
+                        </div>
+                    </div>
+                    <div id="medal-display" class="medal-display"></div>
+                    <div class="menu-buttons">
+                        <button id="next-level-btn" class="menu-btn primary-btn">下一关</button>
+                        <button id="complete-menu-btn" class="menu-btn secondary-btn">返回菜单</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 控制提示 -->
+            <div id="control-hint" class="control-hint hidden">
+                <span>点击左侧或右侧进行攀爬</span>
+            </div>
+            
+            <!-- 暂停按钮 -->
+            <button id="pause-btn" class="pause-btn hidden">⏸</button>
+        </div>
+    </div>
+    
+    <script src="game.js"></script>
+</body>
+</html>
